@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#11080d" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="description" content="İki telefonla aynı anda oynanan kalp yılan oyunu." />
+    <title>Kalp Yılan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="topbar">
+      <div id="room-tag" class="room-tag hidden"></div>
+      <div class="top-actions">
+        <button id="mute" type="button" title="Ses">🔊</button>
+        <button id="pause" type="button" title="Menü">☰</button>
+      </div>
+    </div>
+
+    <div class="hud">
+      <div class="player-card p1">
+        <div class="row">
+          <div class="name" id="p1-name">Oyuncu 1</div>
+          <div class="lives" id="p1-lives">❤ ❤ ❤</div>
+        </div>
+        <div class="score" id="p1-score">0 puan</div>
+        <div class="letters" id="p1-letters"></div>
+        <div class="combo" id="p1-combo"></div>
+      </div>
+      <div class="player-card p2 hidden">
+        <div class="row">
+          <div class="name" id="p2-name">Oyuncu 2</div>
+          <div class="lives" id="p2-lives">❤ ❤ ❤</div>
+        </div>
+        <div class="score" id="p2-score">0 puan</div>
+        <div class="letters" id="p2-letters"></div>
+        <div class="combo" id="p2-combo"></div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <canvas id="game" width="560" height="560"></canvas>
+      <div id="countdown"></div>
+      <div id="toast"></div>
+    </div>
+
+    <div class="legend-row">
+      <span><i class="dot heart"></i> harf</span>
+      <span><i class="dot rock"></i> engel</span>
+      <span><i class="dot enemy"></i> −puan</span>
+      <span><i class="dot power"></i> güç</span>
+    </div>
+
+    <div class="overlay show" id="setup">
+      <div class="card">
+        <p class="lead">Sevdiğinin harflerini kalplerden topla. Engelden kaç, sarı karakterlere değme, güçleri kap.</p>
+
+        <fieldset class="option">
+          <legend>Kim oynayacak?</legend>
+          <div class="choices">
+            <label><input type="radio" name="mode" value="solo" checked /> Tek kişi</label>
+            <label><input type="radio" name="mode" value="duo" /> İki kişi</label>
+          </div>
+        </fieldset>
+
+        <div class="inputs">
+          <label>
+            <span id="name1-caption">Oyuncu 1</span>
+            <input class="p1" id="name1" type="text" maxlength="14" placeholder="Cenk" />
+          </label>
+          <label id="name2-wrap">
+            <span id="name2-caption">Toplanacak isim</span>
+            <input class="p2" id="name2" type="text" maxlength="14" placeholder="Zerda" />
+          </label>
+        </div>
+
+        <fieldset class="option">
+          <legend>Zorluk</legend>
+          <div class="choices three">
+            <label><input type="radio" name="diff" value="easy" /> Kolay</label>
+            <label><input type="radio" name="diff" value="normal" checked /> Normal</label>
+            <label><input type="radio" name="diff" value="hard" /> Zor</label>
+          </div>
+        </fieldset>
+
+        <fieldset class="option">
+          <legend>Duvardan geçilsin mi?</legend>
+          <div class="choices">
+            <label><input type="radio" name="wrap" value="yes" /> Evet</label>
+            <label><input type="radio" name="wrap" value="no" checked /> Hayır</label>
+          </div>
+        </fieldset>
+
+        <button id="start" type="button">Başla</button>
+
+        <div id="duo-panel" class="duo-panel hidden">
+          <button id="create-room" type="button">Oda kur</button>
+          <div class="code-row">
+            <input id="join-code" type="text" maxlength="4" placeholder="Kod" autocomplete="off" spellcheck="false" />
+            <button id="join-room" type="button">Katıl</button>
+          </div>
+          <p id="net-error" class="net-error hidden"></p>
+        </div>
+
+        <div class="scores-wrap">
+          <h3>Rekorlar</h3>
+          <ol id="scores"></ol>
+        </div>
+        <p class="hint" id="setup-hint">Tahtada kaydır: sağ / sol / yukarı / aşağı · WASD / ok tuşları · Esc menü</p>
+      </div>
+    </div>
+
+    <div class="overlay" id="lobby">
+      <div class="card">
+        <p class="kicker">Oda kodu</p>
+        <h1 id="lobby-code" class="room-code">----</h1>
+        <p id="lobby-status">Arkadaşın bu kodu diğer telefona yazsın.</p>
+        <div class="end-actions">
+          <button id="lobby-copy" type="button">Kodu kopyala</button>
+          <button id="lobby-cancel" class="ghost" type="button">Vazgeç</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="pause-menu">
+      <div class="card">
+        <h1>Menü</h1>
+        <div class="end-actions">
+          <button id="resume" type="button">Devam et</button>
+          <button id="reset" class="ghost" type="button">Sıfırla</button>
+          <button id="pause-home" class="ghost" type="button">Ana menü</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="end">
+      <div class="card">
+        <h1 id="end-title">Bitti</h1>
+        <p id="end-text"></p>
+        <div class="end-actions">
+          <button id="again" type="button">Tekrar oyna</button>
+          <button id="menu" class="ghost" type="button">Ana menü</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
